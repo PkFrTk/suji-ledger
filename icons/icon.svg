@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="素记">
+  <defs>
+    <linearGradient id="suji-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a8e71" />
+      <stop offset="1" stop-color="#22604b" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#suji-bg)" />
+  <path d="M156 150h142c40 0 58 20 58 52v166H198c-26 0-42-16-42-42V150Z" fill="none" stroke="#f2f7ef" stroke-width="26" stroke-linejoin="round" />
+  <path d="M156 306h200" stroke="#f2f7ef" stroke-width="26" stroke-linecap="round" />
+  <circle cx="318" cy="204" r="16" fill="#f2f7ef" />
+</svg>

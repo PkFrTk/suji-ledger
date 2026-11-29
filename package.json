@@ -1,0 +1,17 @@
+{
+  "name": "suji-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "素记 —— 本地优先 · 只属于你的个人记账 PWA",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "qa": "node scripts/qa.mjs",
+    "icons": "python scripts/make-icons.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
