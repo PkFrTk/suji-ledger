@@ -3,6 +3,8 @@
 > **只属于你的账本** —— 本地优先、零账号、零广告的个人记账 PWA。
 > 一个文件都不用上传：数据只存在你的设备里，随时可以完整带走。
 
+产品规划与版本节奏见 [docs/roadmap.md](docs/roadmap.md)。
+
 ![素记 · 手机端首页](shots/final-home-light.png)
 
 ---

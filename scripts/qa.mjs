@@ -6,9 +6,14 @@ import path from 'node:path';
 import os from 'node:os';
 
 const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-];
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter(Boolean);
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
@@ -40,6 +45,8 @@ const chrome = spawn(
     '--headless=new',
     '--disable-gpu',
     '--hide-scrollbars',
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-extensions',
