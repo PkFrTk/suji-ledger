@@ -18,6 +18,7 @@
 - **Android APK**：最小 WebView 壳 + Gradle 工程，固定 release 密钥签名，支持 Android 8.0+
 - 原生桥接：JSON / CSV / ICS 导出直接写入系统「下载」目录；每次改动自动写入应用私有备份，存储被清理时可恢复
 - CI：新增 [Android APK](.github/workflows/android.yml) 自动构建与签名工作流
+- 测试：新增 `scripts/native-smoke.mjs`（11 项原生集成验收：导出落盘 / 自动备份 / 备份恢复）
 - 文档：README 增加 APK 安装、导出与更新说明
 
 ### 变更

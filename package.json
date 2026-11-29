@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:native": "node scripts/native-smoke.mjs",
     "qa": "node scripts/qa.mjs",
     "icons": "python scripts/make-icons.py"
   },

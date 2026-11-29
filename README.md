@@ -69,7 +69,7 @@
 
 素记已经有 Android 安装包（v1.0.1，约 1 MB，完全离线，不需要 Google 服务）：
 
-1. **下载**：打开本仓库的 [Actions → Android APK](https://github.com/PkFrTk/suji-ledger/actions/workflows/android.yml) → 最近一次成功构建 → 下载 `suji-apk` 制品（或到 Releases 页下载 APK）。
+1. **下载**：到 [Releases](https://github.com/PkFrTk/suji-ledger/releases/latest) 下载 `suji-1.0.1.apk`（也可以到 [Actions → Android APK](https://github.com/PkFrTk/suji-ledger/actions/workflows/android.yml) 下载最新构建制品）。
 2. **安装**：手机允许「安装未知来源应用」→ 点开 APK 安装。
 3. **使用**：首次打开即用，无需注册、无需联网。
 
@@ -174,6 +174,7 @@ http://127.0.0.1:4173/#/add?amount=32&categoryId=cat_food&note=午饭&type=expen
 ├── scripts/
 │   ├── qa.mjs              # CDP 截图 + 控制台错误检查
 │   ├── smoke.mjs           # 23 步端到端冒烟测试（真实 Chrome）
+│   ├── native-smoke.mjs    # 11 项原生壳验收（mock AndroidShell）
 │   ├── make-icons.py       # 生成 PWA 图标
 │   └── make-android-icons.py # 生成 Android 启动图标
 ├── .github/workflows/      # CI：网页单测/E2E + Android APK 构建
@@ -189,12 +190,13 @@ http://127.0.0.1:4173/#/add?amount=32&categoryId=cat_food&note=午饭&type=expen
 ## 测试与验收
 
 ```bash
-npm test          # 26 个单元测试：金额表达式、余额、统计、预算、周期账单、CSV 解析、ICS、原生导出…
-npm run smoke     # 23 步端到端：真实 Chrome 走完记账/编辑/统计/预算/设置/搜索/刷新持久化
+npm test           # 26 个单元测试：金额表达式、余额、统计、预算、周期账单、CSV 解析、ICS、原生导出…
+npm run smoke      # 23 步端到端：真实 Chrome 走完记账/编辑/统计/预算/设置/搜索/刷新持久化
+npm run smoke:native   # 11 项原生集成验收：导出落盘、自动备份、备份恢复
 node scripts/qa.mjs --url "http://127.0.0.1:4173/?demo=1#/" --out shots/x.png   # 截图并检查控制台错误
 ```
 
-当前结果：**单元测试 26/26 通过，端到端 23/23 通过，各页面控制台零报错，360/390/414/768/1024/1440 宽度均无横向溢出。** Android APK 由 GitHub Actions 构建，签名与安装包校验见 Actions 日志。
+当前结果：**单元测试 26/26、端到端 23/23、原生集成 11/11 全部通过；各页面控制台零报错，360/390/414/768/1024/1440 宽度均无横向溢出。** Android APK 由 GitHub Actions 构建并校验：`com.pkfrtk.suji`、versionCode 2、minSdk 26、v1/v2/v3 签名、仅声明 INTERNET 权限。
 
 ---
 
