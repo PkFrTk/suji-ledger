@@ -18,6 +18,8 @@ const BASE = process.argv.includes('--base')
   : 'http://127.0.0.1:4173/';
 const PORT = 9600 + Math.floor(Math.random() * 300);
 const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'suji-smoke-'));
+const CHROME_LOG = path.join(os.tmpdir(), `suji-chrome-${Date.now()}.log`);
+const chromeLogFd = fs.openSync(CHROME_LOG, 'w');
 const chromePath = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 const errors = [];
 const results = [];
@@ -28,33 +30,56 @@ const chrome = spawn(
     '--headless=new',
     '--disable-gpu',
     '--no-sandbox',
+    '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-extensions',
+    '--disable-background-networking',
+    '--disable-component-update',
+    '--disable-sync',
+    '--metrics-recording-only',
     '--mute-audio',
     '--hide-scrollbars',
     `--remote-debugging-port=${PORT}`,
+    '--remote-debugging-address=127.0.0.1',
     `--user-data-dir=${PROFILE}`,
     '--window-size=520,1100',
     'about:blank',
   ],
-  { stdio: 'ignore' },
+  { stdio: ['ignore', chromeLogFd, chromeLogFd] },
 );
+
+function chromeLogTail() {
+  try {
+    fs.closeSync(chromeLogFd);
+  } catch {
+    /* ignore */
+  }
+  try {
+    return fs.readFileSync(CHROME_LOG, 'utf8').slice(-4000);
+  } catch {
+    return '(无法读取 Chrome 日志)';
+  }
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function waitEndpoint() {
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < 120; i += 1) {
     try {
       const res = await fetch(`http://127.0.0.1:${PORT}/json/version`);
       if (res.ok) return (await res.json()).webSocketDebuggerUrl;
     } catch {
       /* retry */
     }
-    await sleep(120);
+    // Chrome 提前退出时给出诊断信息
+    if (chrome.exitCode !== null && chrome.exitCode !== undefined && i > 5) {
+      throw new Error(`Chrome 提前退出（code=${chrome.exitCode}）\n${chromeLogTail()}`);
+    }
+    await sleep(150);
   }
-  throw new Error('Chrome 调试端口未就绪');
+  throw new Error(`Chrome 调试端口未就绪，路径=${chromePath}\n${chromeLogTail()}`);
 }
 
 class CDP {
@@ -254,6 +279,11 @@ async function main() {
 
   cdp.ws.close();
   chrome.kill();
+  try {
+    fs.closeSync(chromeLogFd);
+  } catch {
+    /* ignore */
+  }
   try {
     await sleep(300);
     fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 3 });
