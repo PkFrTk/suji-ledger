@@ -217,7 +217,48 @@ export function sortByDateDesc(a, b) {
   return a.date < b.date ? 1 : -1;
 }
 
+/** UTF-8 文本转 base64（分块处理，避免大文本爆栈） */
+export function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(String(text));
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+export function hasNativeShell() {
+  return typeof globalThis.AndroidShell !== 'undefined' && globalThis.AndroidShell !== null;
+}
+
+/**
+ * 导出文件。浏览器里走 Blob 下载；Android APK 里通过原生桥写入系统「下载」目录，
+ * 返回保存后的显示路径（浏览器返回 undefined）。
+ */
 export function downloadFile(filename, content, mime = 'application/json') {
+  const bridge = globalThis.AndroidShell;
+  if (bridge && typeof bridge.saveFile === 'function') {
+    try {
+      if (typeof content === 'string') {
+        const saved = bridge.saveFile(filename, mime, utf8ToBase64(content));
+        if (saved) return saved;
+      } else if (typeof Blob !== 'undefined' && content instanceof Blob) {
+        return content.arrayBuffer().then((buffer) => {
+          const bytes = new Uint8Array(buffer);
+          let binary = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return bridge.saveFile(filename, mime, btoa(binary));
+        });
+      }
+    } catch (err) {
+      console.warn('[suji] 原生保存失败，回退浏览器下载', err);
+    }
+  }
+
   const blob = content instanceof Blob ? content : new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -227,6 +268,7 @@ export function downloadFile(filename, content, mime = 'application/json') {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return undefined;
 }
 
 export function pickTextFile(accept = '.json,.csv,text/plain') {

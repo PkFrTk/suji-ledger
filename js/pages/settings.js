@@ -1,7 +1,7 @@
 import { store } from '../store.js';
 import { icons } from '../icons.js';
 import { money, escapeHtml, toast, openFormModal, confirmDialog, field, sectionHead } from '../ui.js';
-import { todayISO, downloadFile, pickTextFile, formatMoney } from '../utils.js';
+import { todayISO, downloadFile, pickTextFile, hasNativeShell } from '../utils.js';
 import { exportCSV, parseImport, backupFileName, exportICS } from '../transfer.js';
 import { summarize, netWorth } from '../selectors.js';
 import { monthKey } from '../utils.js';
@@ -95,15 +95,15 @@ export default function createSettings(ctx) {
 
   function exportJson() {
     const raw = store.exportData();
-    downloadFile(backupFileName(), raw, 'application/json');
+    const saved = downloadFile(backupFileName(), raw, 'application/json');
     store.setSettings({ lastBackupAt: Date.now() });
-    toast('备份文件已导出', 'success');
+    toast(saved ? `已保存到 ${saved}` : '备份文件已导出', 'success');
   }
 
   function exportCsvFile() {
     const raw = exportCSV(store.getState());
-    downloadFile(`素记账单-${todayISO()}.csv`, raw, 'text/csv');
-    toast('记账单 CSV 已导出', 'success');
+    const saved = downloadFile(`素记账单-${todayISO()}.csv`, raw, 'text/csv');
+    toast(saved ? `已保存到 ${saved}` : '记账单 CSV 已导出', 'success');
   }
 
   function exportIcs() {
@@ -112,8 +112,8 @@ export default function createSettings(ctx) {
       toast('还没有周期账单或信用卡还款日可导出', 'info');
       return;
     }
-    downloadFile('素记-账单提醒.ics', ics, 'text/calendar');
-    toast('日历提醒已导出，导入手机日历即可', 'success');
+    const saved = downloadFile('素记-账单提醒.ics', ics, 'text/calendar');
+    toast(saved ? `已保存到 ${saved}` : '日历提醒已导出，导入手机日历即可', 'success');
   }
 
   async function importBackup() {
@@ -189,6 +189,11 @@ export default function createSettings(ctx) {
     const summary = summarize(s, monthKey());
     const size = bytesLabel(new Blob([JSON.stringify(s)]).size);
     const lastBackup = settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '还没有备份过';
+    const native = hasNativeShell();
+    const appVersion = globalThis.AndroidShell?.getVersionName?.() || '1.0.1';
+    const storageHint = native
+      ? `Android 版已开启本机自动保存：每次改动会自动写入应用私有备份（当前数据约 ${size}）。导出的 JSON / CSV / ICS 会保存到系统「下载」目录，可随时分享或转移到新手机。`
+      : `完整导入导出，永久免费，不锁会员。所有数据保存在浏览器 localStorage 中（约 ${size}），换设备请用「导出备份」搬运。`;
 
     return `
       <header class="page-head">
@@ -265,7 +270,7 @@ export default function createSettings(ctx) {
 
       <div class="settings-group">
         <div class="settings-label">数据</div>
-        <div class="hint-banner">${icons.download}<span>完整导入导出，永久免费，不锁会员。所有数据保存在浏览器 localStorage 中（约 ${size}），换设备请用「导出备份」搬运。</span></div>
+        <div class="hint-banner">${icons.download}<span>${storageHint}</span></div>
         <div class="list">
           <button class="setting-row" data-action="export-json">
             <span class="row-icon">${icons.download}</span>
@@ -319,7 +324,7 @@ export default function createSettings(ctx) {
         <div class="list">
           <div class="setting-row">
             <span class="row-icon">${icons.info}</span>
-            <span class="row-main"><span class="row-title">素记 · SuJi</span><span class="row-sub">版本 1.0.0 · 零依赖、可离线安装的本地记账本</span></span>
+            <span class="row-main"><span class="row-title">素记 · SuJi</span><span class="row-sub">版本 ${appVersion}${native ? ' · Android 版' : ' · PWA'} · 零依赖、可离线的本地记账本</span></span>
           </div>
           <div class="setting-row">
             <span class="row-icon">${icons.cloudOff}</span>

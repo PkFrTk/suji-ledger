@@ -4,3 +4,12 @@ __pycache__/
 *.log
 .DS_Store
 shots/check-*.png
+
+# Android 构建产物与本地签名材料（密钥只保存在本机，绝不入库）
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/release.jks
+android/signing/
+dist/

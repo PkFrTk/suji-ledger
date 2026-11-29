@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evalAmount, formatMoney, formatCompact, addMonths, daysInMonth, monthLabel, dateLabel, todayISO, addDays } from '../js/utils.js';
+import { evalAmount, formatMoney, formatCompact, addMonths, daysInMonth, monthLabel, dateLabel, todayISO, addDays, utf8ToBase64, hasNativeShell } from '../js/utils.js';
 import { createInitialState, createEntry, buildDemoState } from '../js/model.js';
 import {
   accountBalance,
@@ -221,6 +221,12 @@ test('删除账户时迁移账目；删除分类时回落', () => {
   assert.equal(store.getState().entries[0].accountId, 'acc_cash');
   store.deleteCategory('cat_other');
   assert.ok(store.getState().entries[0].categoryId !== 'cat_other');
+});
+
+test('原生桥：UTF-8 文本 base64 编码正确', () => {
+  const text = '素记 ¥1,234.50 · 导出';
+  assert.equal(Buffer.from(utf8ToBase64(text), 'base64').toString('utf8'), text);
+  assert.equal(hasNativeShell(), false);
 });
 
 test('normalizeState 容错', () => {

@@ -65,6 +65,26 @@
 
 ---
 
+## Android APK（手机用户推荐）
+
+素记已经有 Android 安装包（v1.0.1，约 1 MB，完全离线，不需要 Google 服务）：
+
+1. **下载**：打开本仓库的 [Actions → Android APK](https://github.com/PkFrTk/suji-ledger/actions/workflows/android.yml) → 最近一次成功构建 → 下载 `suji-apk` 制品（或到 Releases 页下载 APK）。
+2. **安装**：手机允许「安装未知来源应用」→ 点开 APK 安装。
+3. **使用**：首次打开即用，无需注册、无需联网。
+
+| 项目 | 说明 |
+| --- | --- |
+| 系统要求 | Android 8.0+（建议把 Android System WebView 更新到最新） |
+| 功能 | 与网页版完全一致：记账 / 统计 / 资产 / 预算 / 周期账单 / 预算提醒 / 深色模式 |
+| 保存 | 数据保存在应用本地，**每次改动自动写入本机备份**；应用数据被系统清理时可自动恢复 |
+| 导出 | 设置 → 数据 → 导出备份 / 导出 CSV / 导出日历，文件直接保存到系统「下载」目录 |
+| 更新 | 使用固定 release 密钥签名，后续版本可**直接覆盖安装，不丢数据** |
+
+APK 采用「最小 WebView 壳 + 本机网页应用」方案：不使用 Capacitor、不引入任何 AndroidX 依赖，安装包小、启动快、零联网。源码在 [`android/`](android/)，用 Android Studio 打开即可自行构建；CI 由 [`.github/workflows/android.yml`](.github/workflows/android.yml) 自动打包并签名。
+
+---
+
 ## 界面
 
 | 记一笔（含智能分类 / 常用模板） | 统计 |
@@ -133,30 +153,34 @@ http://127.0.0.1:4173/#/add?amount=32&categoryId=cat_food&note=午饭&type=expen
 ├── manifest.webmanifest    # PWA 清单
 ├── sw.js                   # Service Worker（离线缓存）
 ├── server.mjs              # 零依赖静态服务器
+├── android/                # Android WebView 壳（Gradle 工程，可独立构建 APK）
 ├── icons/                  # 图标（SVG + PNG，由 scripts/make-icons.py 生成）
 ├── styles/
 │   ├── base.css            # 设计令牌、骨架、导航
 │   ├── components.css      # 按钮、卡片、表单、弹窗、图表文字
 │   └── pages.css           # 各页面布局
 ├── js/
-│   ├── app.js              # 应用壳、路由、主题、快捷键
+│   ├── app.js              # 应用壳、路由、主题、快捷键、原生自动备份
 │   ├── store.js            # 状态、持久化、增删改、周期账单、导入导出
 │   ├── model.js            # 数据模型、默认分类/账户、示例数据
 │   ├── selectors.js        # 派生数据（余额、统计、预算、智能分类）
 │   ├── transfer.js         # CSV / JSON / ICS 导入导出、账单解析
-│   ├── utils.js            # 日期、金额、表达式求值等纯函数
+│   ├── utils.js            # 日期、金额、表达式求值、原生导出桥
 │   ├── ui.js               # Toast、Modal、金额显示、通用片段
 │   ├── charts.js           # 手写 SVG 图表（环形/柱状/面积/热力/迷你线）
 │   ├── icons.js            # 内联 SVG 图标
 │   └── pages/              # home / entry / stats / assets / budget / settings / manage / search
-├── tests/                  # 25 个 Node 单元测试（纯逻辑）
+├── tests/                  # 26 个 Node 单元测试（纯逻辑）
 ├── scripts/
 │   ├── qa.mjs              # CDP 截图 + 控制台错误检查
 │   ├── smoke.mjs           # 23 步端到端冒烟测试（真实 Chrome）
-│   └── make-icons.py       # 生成 PWA 图标
+│   ├── make-icons.py       # 生成 PWA 图标
+│   └── make-android-icons.py # 生成 Android 启动图标
+├── .github/workflows/      # CI：网页单测/E2E + Android APK 构建
 └── docs/
     ├── research/           # 竞品调研报告 + 机会点清单
     ├── product-spec.md     # 产品规格：信息架构、数据模型、交互与视觉规范
+    ├── roadmap.md          # 产品规划与版本节奏
     └── samples/            # 可直接导入体验的账单样例
 ```
 
@@ -165,12 +189,12 @@ http://127.0.0.1:4173/#/add?amount=32&categoryId=cat_food&note=午饭&type=expen
 ## 测试与验收
 
 ```bash
-npm test          # 25 个单元测试：金额表达式、余额、统计、预算、周期账单、CSV 解析、ICS…
+npm test          # 26 个单元测试：金额表达式、余额、统计、预算、周期账单、CSV 解析、ICS、原生导出…
 npm run smoke     # 23 步端到端：真实 Chrome 走完记账/编辑/统计/预算/设置/搜索/刷新持久化
 node scripts/qa.mjs --url "http://127.0.0.1:4173/?demo=1#/" --out shots/x.png   # 截图并检查控制台错误
 ```
 
-当前结果：**单元测试 25/25 通过，端到端 23/23 通过，各页面控制台零报错，360/390/414/768/1024/1440 宽度均无横向溢出。**
+当前结果：**单元测试 26/26 通过，端到端 23/23 通过，各页面控制台零报错，360/390/414/768/1024/1440 宽度均无横向溢出。** Android APK 由 GitHub Actions 构建，签名与安装包校验见 Actions 日志。
 
 ---
 

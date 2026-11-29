@@ -12,6 +12,18 @@
 - 月度报告 + 年度报告导出图
 - 版本迁移机制与 CHANGELOG
 
+## [1.0.1] · 2026-11-29
+
+### 新增
+- **Android APK**：最小 WebView 壳 + Gradle 工程，固定 release 密钥签名，支持 Android 8.0+
+- 原生桥接：JSON / CSV / ICS 导出直接写入系统「下载」目录；每次改动自动写入应用私有备份，存储被清理时可恢复
+- CI：新增 [Android APK](.github/workflows/android.yml) 自动构建与签名工作流
+- 文档：README 增加 APK 安装、导出与更新说明
+
+### 变更
+- 设置页在 Android 版显示"本机自动保存"状态与 Android 版本号
+- APK 内自动禁用 Service Worker，避免与原生壳重复缓存
+
 ## [1.0.0] · 2026-11-29
 
 首个可用版本。

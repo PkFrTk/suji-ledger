@@ -201,11 +201,52 @@ function registerShortcuts() {
   });
 }
 
+/** Android APK：从本机自动备份恢复数据；之后每次改动自动写备份 */
+function setupNativeShell() {
+  const bridge = globalThis.AndroidShell;
+  if (!bridge) return;
+  document.documentElement.classList.add('is-native');
+
+  try {
+    const hasLocalState = !!localStorage.getItem('suji.state.v1');
+    if (!hasLocalState && typeof bridge.readAutoBackup === 'function') {
+      const raw = bridge.readAutoBackup();
+      if (raw) {
+        store.importData(raw);
+        toast('已从本机自动备份恢复数据', 'success');
+      }
+    }
+  } catch (err) {
+    console.warn('[suji] 自动备份恢复失败', err);
+  }
+
+  let backupTimer = null;
+  const writeBackup = () => {
+    try {
+      if (typeof bridge.writeAutoBackup === 'function') bridge.writeAutoBackup(store.exportData());
+    } catch (err) {
+      console.warn('[suji] 自动备份写入失败', err);
+    }
+  };
+  store.subscribe(() => {
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(writeBackup, 1500);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      clearTimeout(backupTimer);
+      writeBackup();
+    }
+  });
+  window.addEventListener('pagehide', writeBackup);
+}
+
 function boot() {
   renderShell();
   handleDemoParam();
   applyTheme();
   store.bootstrap();
+  setupNativeShell();
   updateSidebarSummary();
 
   store.subscribe(() => {
