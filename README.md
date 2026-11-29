@@ -3,6 +3,9 @@
 > **只属于你的账本** —— 本地优先、零账号、零广告的个人记账 PWA。
 > 一个文件都不用上传：数据只存在你的设备里，随时可以完整带走。
 
+[![CI](https://github.com/PkFrTk/suji-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/PkFrTk/suji-ledger/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 产品规划与版本节奏见 [docs/roadmap.md](docs/roadmap.md)。
 
 ![素记 · 手机端首页](shots/final-home-light.png)
@@ -191,3 +194,9 @@ PWA 拿不到无障碍 / 通知监听 / 短信权限，所以「自动记账」�
 
 v1.0.0 · 2026-11 · 素记 SuJi
 数据格式 `schema v1`，备份向前兼容：未来版本会自动迁移旧备份。
+
+## License
+
+[MIT](LICENSE) © 2026 PkFrTk
+
+> 这个项目从第一天起就按"公开可审计"的标准写：没有账号体系、没有遥测、没有第三方请求。你可以 fork 后改成完全属于自己的版本。
